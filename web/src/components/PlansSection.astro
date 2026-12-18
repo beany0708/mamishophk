@@ -1,0 +1,87 @@
+---
+interface Plan {
+  title: string;
+  badge?: string;
+  featured?: boolean;
+  priceText: string;
+  duration: string;
+  features: string[];
+  perksHighlight?: string[];
+  recommendedFor: string;
+}
+const { plans, whatsappNumber } = Astro.props as { plans: Plan[]; whatsappNumber: string };
+
+const waLink = (planTitle: string) =>
+  `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+    `你好 Mamishophk，我想查詢「${planTitle}」療程檔期及詳情。`
+  )}`;
+---
+<section id="plans" class="mx-auto max-w-6xl px-4 py-12 sm:px-5 sm:py-16">
+  <div class="mb-8 text-center sm:mb-10">
+    <p class="text-xs tracking-[0.2em] text-champagne uppercase">Treatment Menu</p>
+    <h2 class="mt-2 text-2xl font-semibold text-cocoa sm:text-3xl">10次紮肚療程方案</h2>
+    <p class="mt-2 text-sm text-charcoal/75">所有方案均含進度紀錄及全人手按摩（腹、背臀、肩頸）</p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {plans.map((plan) => (
+      <article
+        class:list={[
+          'flex flex-col justify-between rounded-3xl p-5 transition sm:p-6 lg:p-7',
+          plan.featured
+            ? 'bg-milk-tea ring-2 ring-champagne shadow-md'
+            : 'bg-white/80 border border-cocoa/10',
+        ]}
+      >
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="rounded-full bg-rose-dust/25 px-3 py-1 text-xs font-medium text-cocoa">
+              {plan.badge || '精選方案'}
+            </span>
+            <span class="text-xs text-charcoal/65">{plan.duration}</span>
+          </div>
+
+          <h3 class="mt-4 text-xl font-semibold text-cocoa sm:text-2xl">{plan.title}</h3>
+          <p class="tabular-price mt-2 text-2xl font-bold text-charcoal sm:text-3xl">{plan.priceText}</p>
+
+          {plan.perksHighlight && plan.perksHighlight.length > 0 && (
+            <div class="mt-4 flex flex-wrap gap-2">
+              {plan.perksHighlight.map((tag) => (
+                <span class="rounded-lg bg-champagne/15 px-2.5 py-1 text-xs font-medium text-cocoa">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <ul class="mt-5 space-y-2.5 text-sm text-charcoal/85">
+            {plan.features.map((item) => (
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 shrink-0 text-champagne">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="mt-6 rounded-2xl bg-oat/90 p-3.5 text-xs leading-relaxed text-charcoal/80">
+            <span class="font-semibold text-cocoa">推薦：</span>{plan.recommendedFor}
+          </div>
+        </div>
+
+        <a
+          href={waLink(plan.title)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class:list={[
+            'mt-6 block w-full rounded-full py-3.5 text-center text-sm font-medium transition sm:mt-7',
+            plan.featured
+              ? 'bg-cocoa text-oat hover:bg-charcoal'
+              : 'border border-cocoa text-cocoa hover:bg-cocoa hover:text-oat',
+          ]}
+        >
+          查詢「{plan.title}」檔期
+        </a>
+      </article>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import TrustBar from '../components/TrustBar.astro';
+import PerksAndTeam from '../components/PerksAndTeam.astro';
+import PlansSection from '../components/PlansSection.astro';
+import Testimonials from '../components/Testimonials.astro';
+import FaqSection from '../components/FaqSection.astro';
+import InquiryForm from '../components/InquiryForm.astro';
+import Footer from '../components/Footer.astro';
+import StickyMobileBar from '../components/StickyMobileBar.astro';
+import { getSiteData } from '../utils/sanity';
+
+const { settings, perks, teamStats, plans, testimonials, faqs } = await getSiteData();
+---
+<BaseLayout
+  title={settings.seoTitle}
+  description={settings.seoDescription}
+  brandName={settings.brandName}
+  serviceAreas={settings.serviceAreas}
+>
+  <Navbar
+    brandName={settings.brandName}
+    logo={settings.logo}
+    promoBanner={settings.promoBanner}
+    remainingQuota={settings.remainingQuota}
+  />
+
+  <main>
+    <Hero whatsappNumber={settings.whatsappNumber} />
+    <TrustBar serviceAreas={settings.serviceAreas} />
+    <PerksAndTeam
+      perks={perks}
+      teamStats={teamStats}
+      serviceAreas={settings.serviceAreas}
+    />
+    <PlansSection plans={plans} whatsappNumber={settings.whatsappNumber} />
+    <Testimonials testimonials={testimonials} />
+    <FaqSection faqs={faqs} />
+    <InquiryForm />
+  </main>
+
+  <Footer
+    brandName={settings.brandName}
+    serviceAreas={settings.serviceAreas}
+    whatsappNumber={settings.whatsappNumber}
+  />
+
+  <StickyMobileBar whatsappNumber={settings.whatsappNumber} />
+</BaseLayout>

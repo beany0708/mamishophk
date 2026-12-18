@@ -1,0 +1,132 @@
+---
+const web3Key = import.meta.env.PUBLIC_WEB3FORMS_KEY || '';
+---
+<section id="inquiry" class="mx-auto max-w-3xl px-4 py-12 sm:px-5 sm:py-16">
+  <div class="rounded-3xl bg-milk-tea/75 p-5 border border-cocoa/10 sm:p-7 md:p-10">
+    <p class="text-xs tracking-[0.2em] text-champagne uppercase">Free Consultation</p>
+    <h2 class="mt-2 text-2xl font-semibold text-cocoa sm:text-3xl">預約免費評估及問價</h2>
+    <p class="mt-2 text-sm text-charcoal/75">填寫 4 項資料，顧問會盡快透過 WhatsApp 回覆合適方案與檔期。</p>
+
+    <form
+      id="inquiry-form"
+      action="https://api.web3forms.com/submit"
+      method="POST"
+      class="mt-6 space-y-4"
+    >
+      <input type="hidden" name="access_key" value={web3Key} />
+      <input type="hidden" name="subject" value="Mamishophk 網頁新問價查詢" />
+      <input type="hidden" name="from_name" value="Mamishophk 網頁預約" />
+      <input type="checkbox" name="botcheck" class="hidden" style="display: none;" tabindex="-1" autocomplete="off" />
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="inquiry-name" class="mb-1.5 block text-sm font-medium text-cocoa">稱呼</label>
+          <input
+            id="inquiry-name"
+            type="text"
+            name="name"
+            required
+            placeholder="例如：陳太"
+            class="h-12 w-full rounded-xl bg-white px-4 text-base text-charcoal ring-1 ring-cocoa/15 focus:ring-2 focus:ring-cocoa outline-none"
+          />
+        </div>
+        <div>
+          <label for="inquiry-whatsapp" class="mb-1.5 block text-sm font-medium text-cocoa">WhatsApp 號碼</label>
+          <input
+            id="inquiry-whatsapp"
+            type="tel"
+            name="whatsapp"
+            required
+            placeholder="例如：9123 4567"
+            class="h-12 w-full rounded-xl bg-white px-4 text-base text-charcoal ring-1 ring-cocoa/15 focus:ring-2 focus:ring-cocoa outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="inquiry-delivery-date" class="mb-1.5 block text-sm font-medium text-cocoa">預產期 / 分娩日期</label>
+          <input
+            id="inquiry-delivery-date"
+            type="text"
+            name="delivery_date"
+            placeholder="例如：2027年2月 / 已生3星期"
+            class="h-12 w-full rounded-xl bg-white px-4 text-base text-charcoal ring-1 ring-cocoa/15 focus:ring-2 focus:ring-cocoa outline-none"
+          />
+        </div>
+        <div>
+          <label for="inquiry-delivery-type" class="mb-1.5 block text-sm font-medium text-cocoa">分娩方式</label>
+          <select
+            id="inquiry-delivery-type"
+            name="delivery_type"
+            class="h-12 w-full rounded-xl bg-white px-4 text-base text-charcoal ring-1 ring-cocoa/15 focus:ring-2 focus:ring-cocoa outline-none"
+          >
+            <option value="順產">順產</option>
+            <option value="剖腹產（開刀）">剖腹產（開刀）</option>
+            <option value="未確定 / 孕期查詢">未確定 / 孕期查詢</option>
+          </select>
+        </div>
+      </div>
+
+      <button
+        id="inquiry-submit"
+        type="submit"
+        class="mt-2 h-13 w-full rounded-full bg-cocoa text-base font-medium text-oat hover:bg-charcoal transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        提交問價及免費評估申請
+      </button>
+
+      <p id="inquiry-status" class="hidden rounded-xl px-4 py-3 text-sm" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('inquiry-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('inquiry-submit') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('inquiry-status');
+
+  if (form && submitBtn && statusEl) {
+    const defaultLabel = submitBtn.textContent || '提交問價及免費評估申請';
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const formData = new FormData(form);
+      const accessKey = String(formData.get('access_key') || '').trim();
+
+      if (!accessKey) {
+        statusEl.textContent = '表單尚未設定 Web3Forms Access Key，請先透過 WhatsApp 聯絡我們。';
+        statusEl.className = 'rounded-xl bg-rose-dust/25 px-4 py-3 text-sm text-cocoa';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '正在提交…';
+      statusEl.className = 'hidden';
+
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: formData,
+        });
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          form.reset();
+          statusEl.textContent = '已收到你的查詢！顧問會盡快透過 WhatsApp 聯絡你。';
+          statusEl.className = 'rounded-xl bg-whatsapp/15 px-4 py-3 text-sm font-medium text-cocoa';
+        } else {
+          throw new Error(result.message || '提交失敗');
+        }
+      } catch {
+        statusEl.textContent = '提交時發生錯誤，請稍後再試或直接 WhatsApp 聯絡我們。';
+        statusEl.className = 'rounded-xl bg-rose-dust/25 px-4 py-3 text-sm text-cocoa';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = defaultLabel;
+      }
+    });
+  }
+</script>

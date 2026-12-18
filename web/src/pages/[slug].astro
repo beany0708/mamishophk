@@ -1,0 +1,73 @@
+---
+import { PortableText } from 'astro-portabletext';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { getPageBySlug, getPageSlugs, getSiteData, urlFor } from '../utils/sanity';
+
+export async function getStaticPaths() {
+	return await getPageSlugs();
+}
+
+const { slug } = Astro.params;
+const [page, { settings }] = await Promise.all([
+	slug ? getPageBySlug(slug) : Promise.resolve(null),
+	getSiteData(),
+]);
+
+if (!page) {
+	return Astro.redirect('/');
+}
+
+const pageTitle = page.seo?.title || page.title || settings.brandName;
+const pageDescription = page.seo?.description || page.summary || settings.seoDescription;
+---
+
+<BaseLayout
+	title={pageTitle}
+	description={pageDescription}
+	brandName={settings.brandName}
+	serviceAreas={settings.serviceAreas}
+>
+	<Navbar
+		brandName={settings.brandName}
+		logo={settings.logo}
+		promoBanner={settings.promoBanner}
+		remainingQuota={settings.remainingQuota}
+	/>
+
+	<article class="mx-auto max-w-3xl px-4 py-10 sm:px-5 sm:py-16">
+		<a href="/" class="text-sm text-champagne underline hover:text-cocoa">
+			&larr; 返回 {settings.brandName}
+		</a>
+
+		<header class="mt-6 mb-8">
+			<h1 class="text-2xl font-semibold tracking-tight text-cocoa sm:text-3xl md:text-4xl">{page.title}</h1>
+			{page.summary && <p class="mt-3 text-base text-charcoal/80 sm:text-lg">{page.summary}</p>}
+		</header>
+
+		{
+			page.mainImage?.asset && (
+				<img
+					src={urlFor(page.mainImage).width(1200).auto('format').url()}
+					alt={page.mainImage.alt ?? page.title ?? ''}
+					class="mb-8 w-full rounded-2xl object-cover sm:rounded-3xl"
+				/>
+			)
+		}
+
+		{
+			Array.isArray(page.body) && page.body.length > 0 && (
+				<div class="space-y-4 text-sm leading-relaxed text-charcoal/85 sm:text-base">
+					<PortableText value={page.body} />
+				</div>
+			)
+		}
+	</article>
+
+	<Footer
+		brandName={settings.brandName}
+		serviceAreas={settings.serviceAreas}
+		whatsappNumber={settings.whatsappNumber}
+	/>
+</BaseLayout>

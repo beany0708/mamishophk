@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --color-oat: #FAF7F4;
+  --color-milk-tea: #EFE3DA;
+  --color-rose-dust: #C89B96;
+  --color-cocoa: #5C4338;
+  --color-charcoal: #2D2623;
+  --color-champagne: #B58B61;
+  --color-whatsapp: #259B56;
+
+  --font-serif: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
+  --font-sans: "Noto Sans TC", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-oat);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+  }
+
+  body {
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+  }
+}
+
+.tabular-price {
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,22 @@
+---
+const { whatsappNumber } = Astro.props as { whatsappNumber: string };
+const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+  '你好 Mamishophk，我想查詢紮肚療程價錢及檔期。'
+)}`;
+---
+<div class="fixed inset-x-0 bottom-0 z-40 flex gap-2.5 border-t border-cocoa/10 bg-oat/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+  <a
+    href="#inquiry"
+    class="flex-1 rounded-full border border-cocoa py-3 text-center text-sm font-medium text-cocoa transition active:bg-milk-tea"
+  >
+    免費評估表單
+  </a>
+  <a
+    href={waHref}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="flex-1 rounded-full bg-whatsapp py-3 text-center text-sm font-medium text-white transition active:opacity-90"
+  >
+    WhatsApp 問價
+  </a>
+</div>

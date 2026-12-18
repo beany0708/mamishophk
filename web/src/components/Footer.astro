@@ -1,0 +1,30 @@
+---
+interface Props {
+  brandName: string;
+  serviceAreas: string;
+  whatsappNumber: string;
+}
+const { brandName, serviceAreas, whatsappNumber } = Astro.props;
+const waHref = `https://wa.me/${whatsappNumber}`;
+---
+<footer class="border-t border-cocoa/10 bg-milk-tea/40 py-10">
+  <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-4 text-center text-xs text-charcoal/70 sm:px-5 md:flex-row md:text-left">
+    <div>
+      <p class="font-editorial text-xl font-semibold text-cocoa">{brandName}</p>
+      <p class="mt-1">{serviceAreas} · 全女班專業認證產後修復團隊</p>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
+      <a href="/#perks" class="hover:text-cocoa">尊享禮遇</a>
+      <a href="/#plans" class="hover:text-cocoa">療程方案</a>
+      <a href="/#reviews" class="hover:text-cocoa">媽媽評價</a>
+      <a href="/#faq" class="hover:text-cocoa">常見問題</a>
+      <a href={waHref} target="_blank" rel="noopener noreferrer" class="font-medium text-cocoa hover:underline">
+        WhatsApp 查詢
+      </a>
+    </div>
+  </div>
+  <p class="mt-6 px-4 text-center text-xs text-charcoal/55">
+    © {new Date().getFullYear()} {brandName}. All rights reserved.
+  </p>
+</footer>

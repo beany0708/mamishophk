@@ -1,0 +1,10 @@
+{
+  "type": "module",
+  "devDependencies": {
+    "@sanity/blueprints": "0.41.2"
+  },
+  "dependencies": {
+    "@sanity/client": "^8.18.0",
+    "@sanity/functions": "^1.13.0"
+  }
+}

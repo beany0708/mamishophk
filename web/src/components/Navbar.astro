@@ -1,0 +1,108 @@
+---
+import type { SanityImageSource } from '@sanity/image-url';
+import { urlFor } from '../utils/sanity';
+
+interface Props {
+  brandName: string;
+  logo?: SanityImageSource | null;
+  promoBanner: string;
+  remainingQuota: number;
+}
+const { brandName, logo, promoBanner, remainingQuota } = Astro.props;
+---
+<!-- 頂部早鳥優惠列 -->
+<div class="bg-cocoa px-3 py-2 text-center text-xs leading-relaxed text-oat sm:px-4">
+  {promoBanner} · 本月剩餘 <span class="font-semibold text-rose-dust">{remainingQuota}</span> 個名額
+</div>
+
+<!-- 導覽列 -->
+<header class="sticky top-0 z-30 border-b border-cocoa/10 bg-oat/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5">
+    <a href="/" class="flex items-center gap-2.5 sm:gap-3">
+      {
+        logo ? (
+          <img
+            src={urlFor(logo).width(80).height(80).fit('crop').auto('format').url()}
+            alt={`${brandName} Logo`}
+            class="h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10"
+          />
+        ) : (
+          <span class="font-editorial flex h-9 w-9 items-center justify-center rounded-full bg-cocoa text-base font-semibold text-oat sm:h-10 sm:w-10 sm:text-lg">
+            {brandName.slice(0, 1).toUpperCase()}
+          </span>
+        )
+      }
+      <span class="font-editorial text-xl font-semibold text-cocoa sm:text-2xl">{brandName}</span>
+    </a>
+
+    <!-- Tablet & Desktop nav -->
+    <nav class="hidden items-center gap-4 text-sm md:flex lg:gap-6">
+      <a href="/#perks" class="transition hover:text-cocoa">尊享禮遇</a>
+      <a href="/#plans" class="transition hover:text-cocoa">療程方案</a>
+      <a href="/#reviews" class="transition hover:text-cocoa">媽媽評價</a>
+      <a href="/#faq" class="transition hover:text-cocoa">常見問題</a>
+      <a href="/#inquiry" class="rounded-full bg-cocoa px-4 py-2 text-oat transition hover:bg-charcoal lg:px-5">
+        立即問價
+      </a>
+    </nav>
+
+    <!-- Mobile menu button -->
+    <button
+      id="mobile-menu-toggle"
+      type="button"
+      aria-label="開啟導覽選單"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-cocoa/20 text-cocoa transition hover:bg-milk-tea/60 md:hidden"
+    >
+      <svg id="menu-icon-open" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+      <svg id="menu-icon-close" class="hidden h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6l-12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile dropdown nav -->
+  <nav
+    id="mobile-menu"
+    class="hidden border-t border-cocoa/10 bg-oat px-4 pt-2 pb-4 md:hidden"
+    aria-label="行動版導覽"
+  >
+    <div class="flex flex-col gap-1 text-sm">
+      <a href="/#perks" class="mobile-nav-link rounded-xl px-3 py-2.5 text-charcoal transition hover:bg-milk-tea/60 hover:text-cocoa">尊享禮遇</a>
+      <a href="/#plans" class="mobile-nav-link rounded-xl px-3 py-2.5 text-charcoal transition hover:bg-milk-tea/60 hover:text-cocoa">療程方案</a>
+      <a href="/#reviews" class="mobile-nav-link rounded-xl px-3 py-2.5 text-charcoal transition hover:bg-milk-tea/60 hover:text-cocoa">媽媽評價</a>
+      <a href="/#faq" class="mobile-nav-link rounded-xl px-3 py-2.5 text-charcoal transition hover:bg-milk-tea/60 hover:text-cocoa">常見問題</a>
+      <a href="/#inquiry" class="mobile-nav-link mt-2 rounded-full bg-cocoa px-5 py-3 text-center font-medium text-oat transition hover:bg-charcoal">
+        立即問價
+      </a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const iconOpen = document.getElementById('menu-icon-open');
+  const iconClose = document.getElementById('menu-icon-close');
+
+  if (toggleBtn && mobileMenu && iconOpen && iconClose) {
+    const setOpen = (open: boolean) => {
+      mobileMenu.classList.toggle('hidden', !open);
+      iconOpen.classList.toggle('hidden', open);
+      iconClose.classList.toggle('hidden', !open);
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      toggleBtn.setAttribute('aria-label', open ? '關閉導覽選單' : '開啟導覽選單');
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      setOpen(mobileMenu.classList.contains('hidden'));
+    });
+
+    mobileMenu.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+  }
+</script>

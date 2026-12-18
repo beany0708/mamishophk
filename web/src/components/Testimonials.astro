@@ -1,0 +1,48 @@
+---
+import type { SanityImageSource } from '@sanity/image-url';
+import { urlFor } from '../utils/sanity';
+
+interface Testimonial {
+  motherLabel: string;
+  planUsed: string;
+  resultSummary: string;
+  quote: string;
+  beforeAfterImage?: (SanityImageSource & { asset?: unknown; alt?: string | null }) | null;
+}
+
+interface Props {
+  testimonials: Testimonial[];
+}
+const { testimonials } = Astro.props;
+---
+<section id="reviews" class="mx-auto max-w-6xl px-4 py-12 sm:px-5 sm:py-16">
+  <div class="text-center">
+    <p class="text-xs tracking-[0.2em] text-champagne uppercase">Testimonials</p>
+    <h2 class="mt-2 text-2xl font-semibold text-cocoa sm:text-3xl">媽媽真實評價</h2>
+  </div>
+
+  <div class="mt-7 grid grid-cols-1 gap-5 sm:mt-8 md:grid-cols-2">
+    {testimonials.map((t) => (
+      <article class="flex flex-col justify-between rounded-3xl border border-cocoa/10 bg-white/85 p-5 sm:p-6">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-champagne">
+            <span>{t.motherLabel}</span>
+            <span class="rounded-full bg-milk-tea/70 px-2.5 py-0.5 text-cocoa">{t.planUsed}</span>
+          </div>
+          {t.beforeAfterImage?.asset && (
+            <img
+              src={urlFor(t.beforeAfterImage).width(800).auto('format').url()}
+              alt={t.beforeAfterImage.alt || `${t.motherLabel} 療程前後對比`}
+              class="mt-4 w-full rounded-2xl object-cover"
+              loading="lazy"
+            />
+          )}
+          <p class="mt-4 text-sm leading-relaxed text-charcoal/85">「{t.quote}」</p>
+        </div>
+        <p class="mt-4 border-t border-cocoa/10 pt-3 text-xs font-semibold text-cocoa">
+          成效重點：{t.resultSummary}
+        </p>
+      </article>
+    ))}
+  </div>
+</section>
