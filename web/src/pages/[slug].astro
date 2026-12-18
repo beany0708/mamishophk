@@ -3,11 +3,7 @@ import { PortableText } from 'astro-portabletext';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import { getPageBySlug, getPageSlugs, getSiteData, urlFor } from '../utils/sanity';
-
-export async function getStaticPaths() {
-	return await getPageSlugs();
-}
+import { getPageBySlug, getSiteData, urlFor } from '../utils/sanity';
 
 const { slug } = Astro.params;
 const [page, { settings }] = await Promise.all([
