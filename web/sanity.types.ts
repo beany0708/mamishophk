@@ -85,6 +85,38 @@ export type Slug = {
   source?: string;
 };
 
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type MediaItem = {
+  _id: string;
+  _type: "mediaItem";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  mediaType?: "photo" | "video";
+  category?: "results" | "treatment" | "team" | "guide";
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  video?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+  featured?: boolean;
+  order?: number;
+};
+
 export type FaqItem = {
   _id: string;
   _type: "faqItem";
@@ -303,6 +335,8 @@ export type AllSanitySchemaTypes =
   | SanityImageCrop
   | SanityImageHotspot
   | Slug
+  | SanityFileAssetReference
+  | MediaItem
   | FaqItem
   | Testimonial
   | TreatmentPlan
@@ -386,6 +420,24 @@ export type FAQ_ITEMS_QUERY_RESULT = Array<{
 }>;
 
 // Source: ../web/src/utils/sanity.ts
+// Variable: MEDIA_ITEMS_QUERY
+// Query: *[_type == "mediaItem"] | order(order asc, _createdAt asc){		_id,		title,		mediaType,		category,		featured,		order,		image {			asset,			hotspot,			crop		},		"videoUrl": video.asset->url	}
+export type MEDIA_ITEMS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  mediaType: "photo" | "video" | null;
+  category: "guide" | "results" | "team" | "treatment" | null;
+  featured: boolean | null;
+  order: number | null;
+  image: {
+    asset: SanityImageAssetReference | null;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+  } | null;
+  videoUrl: string | null;
+}>;
+
+// Source: ../web/src/utils/sanity.ts
 // Variable: PAGES_QUERY
 // Query: *[_type == "page" && defined(slug.current)] | order(_createdAt desc){		_id,		title,		slug,		summary,		mainImage {			asset,			hotspot,			crop,			alt		}	}
 export type PAGES_QUERY_RESULT = Array<{
@@ -459,6 +511,7 @@ declare global {
     '*[_type == "treatmentPlan"] | order(sortOrder asc){\n\t\t_id,\n\t\ttitle,\n\t\tbadge,\n\t\tfeatured,\n\t\tpriceText,\n\t\tduration,\n\t\tfeatures,\n\t\tperksHighlight,\n\t\trecommendedFor,\n\t\tsortOrder\n\t}': TREATMENT_PLANS_QUERY_RESULT;
     '*[_type == "testimonial"] | order(_createdAt asc){\n\t\t_id,\n\t\tmotherLabel,\n\t\tplanUsed,\n\t\tresultSummary,\n\t\tquote,\n\t\tbeforeAfterImage {\n\t\t\tasset,\n\t\t\thotspot,\n\t\t\tcrop,\n\t\t\talt\n\t\t}\n\t}': TESTIMONIALS_QUERY_RESULT;
     '*[_type == "faqItem"] | order(sortOrder asc){\n\t\t_id,\n\t\tquestion,\n\t\tanswer,\n\t\tsortOrder\n\t}': FAQ_ITEMS_QUERY_RESULT;
+    '*[_type == "mediaItem"] | order(order asc, _createdAt asc){\n\t\t_id,\n\t\ttitle,\n\t\tmediaType,\n\t\tcategory,\n\t\tfeatured,\n\t\torder,\n\t\timage {\n\t\t\tasset,\n\t\t\thotspot,\n\t\t\tcrop\n\t\t},\n\t\t"videoUrl": video.asset->url\n\t}': MEDIA_ITEMS_QUERY_RESULT;
     '*[_type == "page" && defined(slug.current)] | order(_createdAt desc){\n\t\t_id,\n\t\ttitle,\n\t\tslug,\n\t\tsummary,\n\t\tmainImage {\n\t\t\tasset,\n\t\t\thotspot,\n\t\t\tcrop,\n\t\t\talt\n\t\t}\n\t}': PAGES_QUERY_RESULT;
     '*[_type == "page" && defined(slug.current)]{\n\t\t"params": { "slug": slug.current }\n\t}': PAGE_SLUGS_QUERY_RESULT;
     '*[_type == "page" && slug.current == $slug][0]{\n\t\t_id,\n\t\ttitle,\n\t\tslug,\n\t\tsummary,\n\t\tmainImage {\n\t\t\tasset,\n\t\t\thotspot,\n\t\t\tcrop,\n\t\t\talt\n\t\t},\n\t\tbody,\n\t\tseo {\n\t\t\ttitle,\n\t\t\tdescription\n\t\t}\n\t}': PAGE_BY_SLUG_QUERY_RESULT;

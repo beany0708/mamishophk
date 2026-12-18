@@ -65,6 +65,23 @@ export const FAQ_ITEMS_QUERY = defineQuery(
 	}`,
 );
 
+export const MEDIA_ITEMS_QUERY = defineQuery(
+	`*[_type == "mediaItem"] | order(order asc, _createdAt asc){
+		_id,
+		title,
+		mediaType,
+		category,
+		featured,
+		order,
+		image {
+			asset,
+			hotspot,
+			crop
+		},
+		"videoUrl": video.asset->url
+	}`,
+);
+
 export const PAGES_QUERY = defineQuery(
 	`*[_type == "page" && defined(slug.current)] | order(_createdAt desc){
 		_id,
@@ -191,15 +208,25 @@ export const fallbackData = {
 			answer: '建議懷孕 6–8 個月或產後盡早預約鎖定檔期，方便安排紮肚師上門時間。',
 		},
 	],
+	mediaItems: [] as Array<{
+		id: string;
+		title: string;
+		mediaType: 'photo' | 'video';
+		category: string;
+		featured: boolean;
+		image: SanityImageSource | null;
+		videoUrl: string | null;
+	}>,
 };
 
 export async function getSiteData() {
 	try {
-		const [settings, plans, testimonials, faqs] = await Promise.all([
+		const [settings, plans, testimonials, faqs, mediaItems] = await Promise.all([
 			sanityClient.fetch(SITE_SETTINGS_QUERY),
 			sanityClient.fetch(TREATMENT_PLANS_QUERY),
 			sanityClient.fetch(TESTIMONIALS_QUERY),
 			sanityClient.fetch(FAQ_ITEMS_QUERY),
+			sanityClient.fetch(MEDIA_ITEMS_QUERY),
 		]);
 
 		return {
@@ -247,6 +274,17 @@ export async function getSiteData() {
 						answer: faq.answer || '',
 					}))
 				: fallbackData.faqs,
+			mediaItems: mediaItems?.length
+				? mediaItems.map((item) => ({
+						id: item._id,
+						title: item.title || '',
+						mediaType: (item.mediaType === 'video' ? 'video' : 'photo') as 'photo' | 'video',
+						category: item.category || 'results',
+						featured: Boolean(item.featured),
+						image: item.image?.asset ? item.image : null,
+						videoUrl: item.videoUrl || null,
+					}))
+				: fallbackData.mediaItems,
 		};
 	} catch {
 		return fallbackData;

@@ -12,3 +12,6 @@ dist/
 functions/**/.env*
 functions/**/.build/
 functions/**/node_modules/
+
+# Local raw media (hosted on Sanity CDN)
+photos/

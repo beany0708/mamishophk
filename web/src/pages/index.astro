@@ -6,13 +6,14 @@ import TrustBar from '../components/TrustBar.astro';
 import PerksAndTeam from '../components/PerksAndTeam.astro';
 import PlansSection from '../components/PlansSection.astro';
 import Testimonials from '../components/Testimonials.astro';
+import MediaGallery from '../components/MediaGallery.astro';
 import FaqSection from '../components/FaqSection.astro';
 import InquiryForm from '../components/InquiryForm.astro';
 import Footer from '../components/Footer.astro';
 import StickyMobileBar from '../components/StickyMobileBar.astro';
 import { getSiteData } from '../utils/sanity';
 
-const { settings, perks, teamStats, plans, testimonials, faqs } = await getSiteData();
+const { settings, perks, teamStats, plans, testimonials, faqs, mediaItems } = await getSiteData();
 ---
 <BaseLayout
   title={settings.seoTitle}
@@ -37,6 +38,7 @@ const { settings, perks, teamStats, plans, testimonials, faqs } = await getSiteD
     />
     <PlansSection plans={plans} whatsappNumber={settings.whatsappNumber} />
     <Testimonials testimonials={testimonials} />
+    <MediaGallery mediaItems={mediaItems} />
     <FaqSection faqs={faqs} />
     <InquiryForm />
   </main>
