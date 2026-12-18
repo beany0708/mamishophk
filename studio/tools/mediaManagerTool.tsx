@@ -456,33 +456,29 @@ export function MediaManagerComponent() {
             })}
           </Grid>
         ) : (
-          /* 格狀檢視 (Grid View) */
-          <Grid columns={[1, 2, 3, 4]} gap={3}>
+          /* 格狀檢視 (5 items per row compact icon grid) */
+          <Box
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+              gap: 10,
+            }}
+          >
             {visibleItems.map((item) => {
               const isChecked = selectedIds.has(item._id)
               return (
                 <Card
                   key={item._id}
-                  padding={3}
+                  padding={2}
                   radius={2}
                   border
                   tone={isChecked ? 'primary' : 'default'}
                 >
-                  <Stack space={3}>
-                    <Flex align="center" justify="space-between">
-                      <Checkbox
-                        checked={isChecked}
-                        onChange={() => toggleSelect(item._id)}
-                        aria-label={`選取 ${item.title || item._id}`}
-                      />
-                      <Badge tone={item.mediaType === 'video' ? 'caution' : 'primary'}>
-                        {item.mediaType === 'video' ? '影片' : '相片'}
-                      </Badge>
-                    </Flex>
-
+                  <Stack space={2}>
                     <Box
                       style={{
-                        aspectRatio: '4 / 3',
+                        position: 'relative',
+                        aspectRatio: '1 / 1',
                         overflow: 'hidden',
                         borderRadius: 6,
                         background: '#1a1a1a',
@@ -495,48 +491,77 @@ export function MediaManagerComponent() {
                         <video
                           src={item.videoUrl}
                           preload="metadata"
-                          controls
+                          muted
                           playsInline
-                          style={{width: '100%', height: '100%', objectFit: 'contain'}}
+                          style={{width: '100%', height: '100%', objectFit: 'cover'}}
                         />
                       ) : item.imageUrl ? (
                         <img
-                          src={`${item.imageUrl}?w=400&auto=format`}
+                          src={`${item.imageUrl}?w=240&h=240&fit=crop&auto=format`}
                           alt={item.title || ''}
                           loading="lazy"
                           style={{width: '100%', height: '100%', objectFit: 'cover'}}
                         />
                       ) : (
-                        <Text size={1} muted>
+                        <Text size={0} muted>
                           無預覽
                         </Text>
                       )}
+
+                      <Box
+                        style={{
+                          position: 'absolute',
+                          top: 6,
+                          left: 6,
+                          background: 'rgba(255,255,255,0.9)',
+                          borderRadius: 4,
+                          padding: 2,
+                          display: 'flex',
+                        }}
+                      >
+                        <Checkbox
+                          checked={isChecked}
+                          onChange={() => toggleSelect(item._id)}
+                          aria-label={`選取 ${item.title || item._id}`}
+                        />
+                      </Box>
+
+                      <Box style={{position: 'absolute', top: 6, right: 6}}>
+                        <Badge
+                          fontSize={0}
+                          tone={item.mediaType === 'video' ? 'caution' : 'primary'}
+                        >
+                          {item.mediaType === 'video' ? '影片' : '相片'}
+                        </Badge>
+                      </Box>
                     </Box>
 
-                    <Stack space={1}>
-                      <Text size={1} weight="semibold" textOverflow="ellipsis">
+                    <Flex align="center" justify="space-between" gap={1}>
+                      <Text
+                        size={0}
+                        weight="medium"
+                        textOverflow="ellipsis"
+                        style={{minWidth: 0, flex: 1}}
+                        title={item.title || item._id}
+                      >
                         {item.title || item._id}
                       </Text>
-                      <Text size={0} muted>
-                        {CATEGORY_LABELS[item.category || ''] || item.category || ''}
-                      </Text>
-                    </Stack>
-
-                    <Button
-                      icon={TrashIcon}
-                      tone="critical"
-                      mode="ghost"
-                      fontSize={1}
-                      padding={2}
-                      text="刪除"
-                      disabled={deleting}
-                      onClick={() => setConfirmTarget({kind: 'single', doc: item})}
-                    />
+                      <Button
+                        icon={TrashIcon}
+                        tone="critical"
+                        mode="bleed"
+                        padding={1}
+                        aria-label={`刪除 ${item.title || item._id}`}
+                        title="刪除"
+                        disabled={deleting}
+                        onClick={() => setConfirmTarget({kind: 'single', doc: item})}
+                      />
+                    </Flex>
                   </Stack>
                 </Card>
               )
             })}
-          </Grid>
+          </Box>
         )}
       </Stack>
 
