@@ -1,9 +1,13 @@
 import {defineField, defineType} from 'sanity'
+import {MediaItemDeleteBar} from '../components/MediaItemDeleteBar'
 
 export const mediaItem = defineType({
   name: 'mediaItem',
   title: '相片及影片庫 (Photos & Videos)',
   type: 'document',
+  components: {
+    input: MediaItemDeleteBar,
+  },
   fields: [
     defineField({
       name: 'title',

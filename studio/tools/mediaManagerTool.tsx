@@ -35,6 +35,23 @@ const RefreshIcon = () => (
   </svg>
 )
 
+const GridIcon = () => (
+  <svg width="1em" height="1em" viewBox="0 0 25 25" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <rect x="4" y="4" width="7" height="7" rx="1" />
+    <rect x="14" y="4" width="7" height="7" rx="1" />
+    <rect x="4" y="14" width="7" height="7" rx="1" />
+    <rect x="14" y="14" width="7" height="7" rx="1" />
+  </svg>
+)
+
+const PileIcon = () => (
+  <svg width="1em" height="1em" viewBox="0 0 25 25" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <rect x="6" y="4" width="13" height="11" rx="1.5" />
+    <path d="M4 9v9a2 2 0 0 0 2 2h11" />
+    <path d="M8 18h11a1.5 1.5 0 0 0 1.5-1.5V8" />
+  </svg>
+)
+
 interface MediaDoc {
   _id: string
   title?: string
@@ -46,6 +63,15 @@ interface MediaDoc {
   videoAssetId?: string
 }
 
+type ConfirmTarget =
+  | null
+  | {kind: 'all'}
+  | {kind: 'selected'}
+  | {kind: 'single'; doc: MediaDoc}
+  | {kind: 'pile'; category: string; docs: MediaDoc[]}
+
+const CATEGORY_ORDER = ['results', 'treatment', 'team', 'guide']
+
 const CATEGORY_LABELS: Record<string, string> = {
   results: '真實效果與好評',
   treatment: '紮肚實拍',
@@ -53,15 +79,18 @@ const CATEGORY_LABELS: Record<string, string> = {
   guide: '療程須知與價目',
 }
 
-function MediaManagerComponent() {
+export function MediaManagerComponent() {
   const client = useClient({apiVersion: '2026-12-18'})
   const [items, setItems] = useState<MediaDoc[]>([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<'all' | 'photo' | 'video'>('all')
+  const [viewMode, setViewMode] = useState<'grid' | 'pile'>('grid')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
-  const [confirmMode, setConfirmMode] = useState<null | 'selected' | 'all' | MediaDoc>(null)
+  const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null)
   const [deleting, setDeleting] = useState(false)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  const [activePileCategory, setActivePileCategory] = useState<string | null>(null)
+  const [pileIndex, setPileIndex] = useState(0)
 
   const fetchMedia = useCallback(async () => {
     setLoading(true)
@@ -92,6 +121,34 @@ function MediaManagerComponent() {
   const visibleItems = items.filter((item) =>
     filter === 'all' ? true : item.mediaType === filter,
   )
+
+  // Build piles grouped by category
+  const piles = Array.from(
+    visibleItems.reduce((map, doc) => {
+      const key = doc.category || 'other'
+      const list = map.get(key) ?? []
+      list.push(doc)
+      map.set(key, list)
+      return map
+    }, new Map<string, MediaDoc[]>()),
+  ).sort(([a], [b]) => {
+    const ia = CATEGORY_ORDER.indexOf(a)
+    const ib = CATEGORY_ORDER.indexOf(b)
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib)
+  })
+
+  const activePileDocs = activePileCategory
+    ? piles.find(([cat]) => cat === activePileCategory)?.[1] ?? []
+    : []
+
+  useEffect(() => {
+    if (activePileCategory && activePileDocs.length === 0) {
+      setActivePileCategory(null)
+      setPileIndex(0)
+    } else if (pileIndex >= activePileDocs.length && activePileDocs.length > 0) {
+      setPileIndex(activePileDocs.length - 1)
+    }
+  }, [activePileCategory, activePileDocs.length, pileIndex])
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => {
@@ -161,19 +218,21 @@ function MediaManagerComponent() {
       )
     } finally {
       setDeleting(false)
-      setConfirmMode(null)
+      setConfirmTarget(null)
     }
   }
 
   const handleConfirm = async () => {
-    if (!confirmMode) return
-    if (confirmMode === 'all') {
+    if (!confirmTarget) return
+    if (confirmTarget.kind === 'all') {
       await deleteMediaDocs(items)
-    } else if (confirmMode === 'selected') {
+    } else if (confirmTarget.kind === 'selected') {
       const selected = items.filter((item) => selectedIds.has(item._id))
       await deleteMediaDocs(selected)
+    } else if (confirmTarget.kind === 'pile') {
+      await deleteMediaDocs(confirmTarget.docs)
     } else {
-      await deleteMediaDocs([confirmMode])
+      await deleteMediaDocs([confirmTarget.doc])
     }
   }
 
@@ -182,6 +241,8 @@ function MediaManagerComponent() {
 
   const photoCount = items.filter((i) => i.mediaType === 'photo').length
   const videoCount = items.filter((i) => i.mediaType === 'video').length
+
+  const currentPileCard = activePileDocs[pileIndex]
 
   return (
     <Box padding={4} style={{maxWidth: 1200, margin: '0 auto'}}>
@@ -202,20 +263,22 @@ function MediaManagerComponent() {
               disabled={loading || deleting}
               onClick={() => void fetchMedia()}
             />
-            <Button
-              icon={TrashIcon}
-              tone="critical"
-              mode="ghost"
-              text={`刪除已選 (${selectedIds.size})`}
-              disabled={selectedIds.size === 0 || deleting}
-              onClick={() => setConfirmMode('selected')}
-            />
+            {viewMode === 'grid' && (
+              <Button
+                icon={TrashIcon}
+                tone="critical"
+                mode="ghost"
+                text={`刪除已選 (${selectedIds.size})`}
+                disabled={selectedIds.size === 0 || deleting}
+                onClick={() => setConfirmTarget({kind: 'selected'})}
+              />
+            )}
             <Button
               icon={TrashIcon}
               tone="critical"
               text={`刪除全部媒體 (${items.length})`}
               disabled={items.length === 0 || deleting}
-              onClick={() => setConfirmMode('all')}
+              onClick={() => setConfirmTarget({kind: 'all'})}
             />
           </Flex>
         </Flex>
@@ -227,7 +290,7 @@ function MediaManagerComponent() {
         )}
 
         <Flex align="center" justify="space-between" wrap="wrap" gap={3}>
-          <Flex gap={2}>
+          <Flex gap={2} wrap="wrap">
             <Button
               mode={filter === 'all' ? 'default' : 'ghost'}
               text={`全部 (${items.length})`}
@@ -245,18 +308,39 @@ function MediaManagerComponent() {
             />
           </Flex>
 
-          {visibleItems.length > 0 && (
-            <Flex align="center" gap={2}>
-              <Checkbox
-                id="select-all-media"
-                checked={allVisibleSelected}
-                onChange={toggleSelectAllVisible}
+          <Flex align="center" gap={3} wrap="wrap">
+            {viewMode === 'grid' && visibleItems.length > 0 && (
+              <Flex align="center" gap={2}>
+                <Checkbox
+                  id="select-all-media"
+                  checked={allVisibleSelected}
+                  onChange={toggleSelectAllVisible}
+                />
+                <label htmlFor="select-all-media" style={{cursor: 'pointer'}}>
+                  <Text size={1}>全選 ({visibleItems.length})</Text>
+                </label>
+              </Flex>
+            )}
+
+            <Flex gap={1}>
+              <Button
+                icon={GridIcon}
+                mode={viewMode === 'grid' ? 'default' : 'ghost'}
+                fontSize={1}
+                padding={2}
+                text="格狀"
+                onClick={() => setViewMode('grid')}
               />
-              <label htmlFor="select-all-media" style={{cursor: 'pointer'}}>
-                <Text size={1}>全選目前顯示 ({visibleItems.length})</Text>
-              </label>
+              <Button
+                icon={PileIcon}
+                mode={viewMode === 'pile' ? 'default' : 'ghost'}
+                fontSize={1}
+                padding={2}
+                text="堆疊 (Pile)"
+                onClick={() => setViewMode('pile')}
+              />
             </Flex>
-          )}
+          </Flex>
         </Flex>
 
         {loading ? (
@@ -269,7 +353,110 @@ function MediaManagerComponent() {
               <Text muted>目前沒有媒體項目。</Text>
             </Flex>
           </Card>
+        ) : viewMode === 'pile' ? (
+          /* 堆疊檢視 (Pile View) */
+          <Grid columns={[1, 2, 2, 4]} gap={4}>
+            {piles.map(([category, docs]) => {
+              const stackPreview = docs.slice(0, 3)
+              const label = CATEGORY_LABELS[category] || category
+              return (
+                <Card key={category} padding={4} radius={3} border>
+                  <Stack space={4}>
+                    <Flex align="center" justify="space-between" gap={2}>
+                      <Text size={2} weight="semibold">
+                        {label}
+                      </Text>
+                      <Badge tone="primary">{docs.length} 項</Badge>
+                    </Flex>
+
+                    {/* Stacked pile visual */}
+                    <Box
+                      onClick={() => {
+                        setActivePileCategory(category)
+                        setPileIndex(0)
+                      }}
+                      style={{
+                        position: 'relative',
+                        height: 220,
+                        cursor: 'pointer',
+                        marginTop: 8,
+                        marginBottom: 4,
+                      }}
+                    >
+                      {stackPreview
+                        .slice()
+                        .reverse()
+                        .map((doc, revIdx) => {
+                          const layerIdx = stackPreview.length - 1 - revIdx
+                          const rotate = layerIdx === 0 ? 0 : layerIdx === 1 ? -5 : 5
+                          const offsetY = layerIdx * 6
+                          const scale = 1 - layerIdx * 0.04
+                          return (
+                            <Box
+                              key={doc._id}
+                              style={{
+                                position: 'absolute',
+                                inset: 0,
+                                transform: `translateY(${offsetY}px) rotate(${rotate}deg) scale(${scale})`,
+                                borderRadius: 12,
+                                overflow: 'hidden',
+                                background: '#1e1e1e',
+                                border: '2px solid rgba(255,255,255,0.85)',
+                                boxShadow: '0 8px 20px rgba(0,0,0,0.18)',
+                                transition: 'transform 0.2s ease',
+                              }}
+                            >
+                              {doc.mediaType === 'video' && doc.videoUrl ? (
+                                <video
+                                  src={doc.videoUrl}
+                                  preload="metadata"
+                                  muted
+                                  playsInline
+                                  style={{width: '100%', height: '100%', objectFit: 'cover'}}
+                                />
+                              ) : doc.imageUrl ? (
+                                <img
+                                  src={`${doc.imageUrl}?w=480&auto=format`}
+                                  alt={doc.title || ''}
+                                  loading="lazy"
+                                  style={{width: '100%', height: '100%', objectFit: 'cover'}}
+                                />
+                              ) : null}
+                            </Box>
+                          )
+                        })}
+                    </Box>
+
+                    <Flex gap={2}>
+                      <Button
+                        mode="ghost"
+                        fontSize={1}
+                        padding={2}
+                        style={{flex: 1}}
+                        text="展開堆疊"
+                        onClick={() => {
+                          setActivePileCategory(category)
+                          setPileIndex(0)
+                        }}
+                      />
+                      <Button
+                        icon={TrashIcon}
+                        tone="critical"
+                        mode="ghost"
+                        fontSize={1}
+                        padding={2}
+                        text="刪除此組"
+                        disabled={deleting}
+                        onClick={() => setConfirmTarget({kind: 'pile', category, docs})}
+                      />
+                    </Flex>
+                  </Stack>
+                </Card>
+              )
+            })}
+          </Grid>
         ) : (
+          /* 格狀檢視 (Grid View) */
           <Grid columns={[1, 2, 3, 4]} gap={3}>
             {visibleItems.map((item) => {
               const isChecked = selectedIds.has(item._id)
@@ -343,7 +530,7 @@ function MediaManagerComponent() {
                       padding={2}
                       text="刪除"
                       disabled={deleting}
-                      onClick={() => setConfirmMode(item)}
+                      onClick={() => setConfirmTarget({kind: 'single', doc: item})}
                     />
                   </Stack>
                 </Card>
@@ -353,18 +540,96 @@ function MediaManagerComponent() {
         )}
       </Stack>
 
-      {confirmMode && (
+      {/* 堆疊展開檢視 Dialog */}
+      {activePileCategory && currentPileCard && (
+        <Dialog
+          id="pile-stack-viewer"
+          width={2}
+          header={`${CATEGORY_LABELS[activePileCategory] || activePileCategory}（${pileIndex + 1} / ${activePileDocs.length}）`}
+          onClose={() => setActivePileCategory(null)}
+          footer={
+            <Flex align="center" justify="space-between" gap={2} padding={3} wrap="wrap">
+              <Flex gap={2}>
+                <Button
+                  mode="ghost"
+                  text="上一張"
+                  disabled={activePileDocs.length <= 1}
+                  onClick={() =>
+                    setPileIndex((i) => (i - 1 + activePileDocs.length) % activePileDocs.length)
+                  }
+                />
+                <Button
+                  mode="ghost"
+                  text="下一張"
+                  disabled={activePileDocs.length <= 1}
+                  onClick={() => setPileIndex((i) => (i + 1) % activePileDocs.length)}
+                />
+              </Flex>
+              <Button
+                icon={TrashIcon}
+                tone="critical"
+                text="刪除此張"
+                disabled={deleting}
+                onClick={() => setConfirmTarget({kind: 'single', doc: currentPileCard})}
+              />
+            </Flex>
+          }
+        >
+          <Box padding={4}>
+            <Stack space={3}>
+              <Box
+                style={{
+                  maxHeight: '60vh',
+                  overflow: 'hidden',
+                  borderRadius: 10,
+                  background: '#1a1a1a',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {currentPileCard.mediaType === 'video' && currentPileCard.videoUrl ? (
+                  <video
+                    key={currentPileCard._id}
+                    src={currentPileCard.videoUrl}
+                    controls
+                    playsInline
+                    style={{maxHeight: '60vh', width: '100%', objectFit: 'contain'}}
+                  />
+                ) : currentPileCard.imageUrl ? (
+                  <img
+                    src={`${currentPileCard.imageUrl}?w=1200&auto=format`}
+                    alt={currentPileCard.title || ''}
+                    style={{maxHeight: '60vh', maxWidth: '100%', objectFit: 'contain'}}
+                  />
+                ) : null}
+              </Box>
+              <Flex align="center" justify="space-between">
+                <Text size={2} weight="semibold">
+                  {currentPileCard.title || currentPileCard._id}
+                </Text>
+                <Badge tone={currentPileCard.mediaType === 'video' ? 'caution' : 'primary'}>
+                  {currentPileCard.mediaType === 'video' ? '影片' : '相片'}
+                </Badge>
+              </Flex>
+            </Stack>
+          </Box>
+        </Dialog>
+      )}
+
+      {/* 刪除確認 Dialog */}
+      {confirmTarget && (
         <Dialog
           id="confirm-delete-media"
           header="確認刪除媒體"
-          onClose={() => !deleting && setConfirmMode(null)}
+          onClose={() => !deleting && setConfirmTarget(null)}
           footer={
             <Flex justify="flex-end" gap={2} padding={3}>
               <Button
                 mode="ghost"
                 text="取消"
                 disabled={deleting}
-                onClick={() => setConfirmMode(null)}
+                onClick={() => setConfirmTarget(null)}
               />
               <Button
                 tone="critical"
@@ -377,11 +642,13 @@ function MediaManagerComponent() {
         >
           <Box padding={4}>
             <Text size={2}>
-              {confirmMode === 'all'
+              {confirmTarget.kind === 'all'
                 ? `確定要永久刪除全部 ${items.length} 項媒體（相片與影片）及檔案嗎？此操作無法復原。`
-                : confirmMode === 'selected'
+                : confirmTarget.kind === 'selected'
                   ? `確定要永久刪除已選取的 ${selectedIds.size} 項媒體及檔案嗎？此操作無法復原。`
-                  : `確定要永久刪除「${confirmMode.title || confirmMode._id}」及檔案嗎？此操作無法復原。`}
+                  : confirmTarget.kind === 'pile'
+                    ? `確定要永久刪除「${CATEGORY_LABELS[confirmTarget.category] || confirmTarget.category}」整組共 ${confirmTarget.docs.length} 項媒體及檔案嗎？此操作無法復原。`
+                    : `確定要永久刪除「${confirmTarget.doc.title || confirmTarget.doc._id}」及檔案嗎？此操作無法復原。`}
             </Text>
           </Box>
         </Dialog>
