@@ -179,6 +179,20 @@ export type SiteSettings = {
     crop?: SanityImageCrop;
     _type: "image";
   };
+  heroSlides?: Array<{
+    image?: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    };
+    badge?: string;
+    caption?: string;
+    alt?: string;
+    _type: "heroSlide";
+    _key: string;
+  }>;
   promoBanner?: string;
   remainingQuota?: number;
   whatsappNumber?: string;
@@ -188,6 +202,12 @@ export type SiteSettings = {
     value?: string;
     label?: string;
     _type: "teamStat";
+    _key: string;
+  }>;
+  prepTips?: Array<{
+    title?: string;
+    description?: string;
+    _type: "prepTip";
     _key: string;
   }>;
   seoTitle?: string;
@@ -354,7 +374,7 @@ export type AllSanitySchemaTypes =
 
 // Source: ../web/src/utils/sanity.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_type == "siteSettings"][0]{		brandName,		logo {			asset,			hotspot,			crop		},		promoBanner,		remainingQuota,		whatsappNumber,		serviceAreas,		perks,		teamStats[]{			_key,			value,			label		},		seoTitle,		seoDescription	}
+// Query: *[_type == "siteSettings"][0]{		brandName,		logo {			asset,			hotspot,			crop		},		heroSlides[]{			_key,			badge,			caption,			alt,			image {				asset,				hotspot,				crop			}		},		promoBanner,		remainingQuota,		whatsappNumber,		serviceAreas,		perks,		teamStats[]{			_key,			value,			label		},		prepTips[]{			_key,			title,			description		},		seoTitle,		seoDescription	}
 export type SITE_SETTINGS_QUERY_RESULT = {
   brandName: string | null;
   logo: {
@@ -362,6 +382,17 @@ export type SITE_SETTINGS_QUERY_RESULT = {
     hotspot: SanityImageHotspot | null;
     crop: SanityImageCrop | null;
   } | null;
+  heroSlides: Array<{
+    _key: string;
+    badge: string | null;
+    caption: string | null;
+    alt: string | null;
+    image: {
+      asset: SanityImageAssetReference | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    } | null;
+  }> | null;
   promoBanner: string | null;
   remainingQuota: number | null;
   whatsappNumber: string | null;
@@ -371,6 +402,11 @@ export type SITE_SETTINGS_QUERY_RESULT = {
     _key: string;
     value: string | null;
     label: string | null;
+  }> | null;
+  prepTips: Array<{
+    _key: string;
+    title: string | null;
+    description: string | null;
   }> | null;
   seoTitle: string | null;
   seoDescription: string | null;
@@ -507,7 +543,7 @@ export type PAGE_BY_SLUG_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_type == "siteSettings"][0]{\n\t\tbrandName,\n\t\tlogo {\n\t\t\tasset,\n\t\t\thotspot,\n\t\t\tcrop\n\t\t},\n\t\tpromoBanner,\n\t\tremainingQuota,\n\t\twhatsappNumber,\n\t\tserviceAreas,\n\t\tperks,\n\t\tteamStats[]{\n\t\t\t_key,\n\t\t\tvalue,\n\t\t\tlabel\n\t\t},\n\t\tseoTitle,\n\t\tseoDescription\n\t}': SITE_SETTINGS_QUERY_RESULT;
+    '*[_type == "siteSettings"][0]{\n\t\tbrandName,\n\t\tlogo {\n\t\t\tasset,\n\t\t\thotspot,\n\t\t\tcrop\n\t\t},\n\t\theroSlides[]{\n\t\t\t_key,\n\t\t\tbadge,\n\t\t\tcaption,\n\t\t\talt,\n\t\t\timage {\n\t\t\t\tasset,\n\t\t\t\thotspot,\n\t\t\t\tcrop\n\t\t\t}\n\t\t},\n\t\tpromoBanner,\n\t\tremainingQuota,\n\t\twhatsappNumber,\n\t\tserviceAreas,\n\t\tperks,\n\t\tteamStats[]{\n\t\t\t_key,\n\t\t\tvalue,\n\t\t\tlabel\n\t\t},\n\t\tprepTips[]{\n\t\t\t_key,\n\t\t\ttitle,\n\t\t\tdescription\n\t\t},\n\t\tseoTitle,\n\t\tseoDescription\n\t}': SITE_SETTINGS_QUERY_RESULT;
     '*[_type == "treatmentPlan"] | order(sortOrder asc){\n\t\t_id,\n\t\ttitle,\n\t\tbadge,\n\t\tfeatured,\n\t\tpriceText,\n\t\tduration,\n\t\tfeatures,\n\t\tperksHighlight,\n\t\trecommendedFor,\n\t\tsortOrder\n\t}': TREATMENT_PLANS_QUERY_RESULT;
     '*[_type == "testimonial"] | order(_createdAt asc){\n\t\t_id,\n\t\tmotherLabel,\n\t\tplanUsed,\n\t\tresultSummary,\n\t\tquote,\n\t\tbeforeAfterImage {\n\t\t\tasset,\n\t\t\thotspot,\n\t\t\tcrop,\n\t\t\talt\n\t\t}\n\t}': TESTIMONIALS_QUERY_RESULT;
     '*[_type == "faqItem"] | order(sortOrder asc){\n\t\t_id,\n\t\tquestion,\n\t\tanswer,\n\t\tsortOrder\n\t}': FAQ_ITEMS_QUERY_RESULT;

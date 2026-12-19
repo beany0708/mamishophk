@@ -21,6 +21,57 @@ export const siteSettings = defineType({
       options: {hotspot: true},
     }),
     defineField({
+      name: 'heroSlides',
+      title: '首頁輪播相片 (Hero Carousel)',
+      description: '可自由新增、刪除或拖曳排序首頁頂部輪播相片',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'heroSlide',
+          title: '輪播相片',
+          fields: [
+            defineField({
+              name: 'image',
+              title: '相片',
+              type: 'image',
+              options: {hotspot: true},
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: 'badge',
+              title: '標籤 (可選)',
+              type: 'string',
+            }),
+            defineField({
+              name: 'caption',
+              title: '簡短說明 (可選)',
+              type: 'string',
+            }),
+            defineField({
+              name: 'alt',
+              title: '圖片替代文字 (Alt)',
+              type: 'string',
+            }),
+          ],
+          preview: {
+            select: {
+              title: 'caption',
+              subtitle: 'badge',
+              media: 'image',
+            },
+            prepare({title, subtitle, media}) {
+              return {
+                title: title || subtitle || '輪播相片',
+                subtitle: title && subtitle ? subtitle : undefined,
+                media,
+              }
+            },
+          },
+        }),
+      ],
+    }),
+    defineField({
       name: 'promoBanner',
       title: '頂部早鳥優惠列',
       type: 'string',
@@ -61,6 +112,26 @@ export const siteSettings = defineType({
             defineField({name: 'value', title: '數值', type: 'string', validation: (rule) => rule.required()}),
             defineField({name: 'label', title: '說明', type: 'string', validation: (rule) => rule.required()}),
           ],
+        }),
+      ],
+    }),
+    defineField({
+      name: 'prepTips',
+      title: '紮肚前準備小貼士',
+      description: '顯示於主頁的紮肚前準備事項',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'prepTip',
+          title: '準備小貼士',
+          fields: [
+            defineField({name: 'title', title: '標題', type: 'string', validation: (rule) => rule.required()}),
+            defineField({name: 'description', title: '說明', type: 'string', validation: (rule) => rule.required()}),
+          ],
+          preview: {
+            select: {title: 'title', subtitle: 'description'},
+          },
         }),
       ],
     }),

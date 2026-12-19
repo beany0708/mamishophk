@@ -1,0 +1,56 @@
+---
+export interface PrepTip {
+  title: string;
+  description: string;
+}
+
+interface Props {
+  prepTips: PrepTip[];
+}
+
+const { prepTips } = Astro.props;
+---
+
+{
+  prepTips.length > 0 && (
+    <section id="prep-tips" class="bg-oat py-14 sm:py-18 lg:py-20">
+      <div class="mx-auto max-w-5xl px-4 sm:px-5">
+        <div class="text-center">
+          <p class="text-xs font-medium tracking-[0.2em] text-champagne uppercase sm:text-sm">
+            BEFORE YOUR SESSION
+          </p>
+          <h2 class="font-serif mt-2 text-2xl font-semibold text-cocoa sm:text-3xl md:text-4xl">
+            紮肚前準備小貼士
+          </h2>
+          <p class="mx-auto mt-3 max-w-xl text-sm text-charcoal/80 sm:text-base">
+            為紮肚服務做好準備，讓整個過程更舒適順利
+          </p>
+        </div>
+
+        <ol class="mt-8 grid grid-cols-1 gap-3.5 sm:mt-10 sm:gap-4 md:grid-cols-2">
+          {prepTips.map((tip, index) => (
+            <li class="flex items-start gap-4 rounded-2xl border border-cocoa/10 bg-white/90 p-4 shadow-xs transition hover:border-rose-dust/60 sm:rounded-3xl sm:p-5">
+              <span class="font-editorial flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-dust/35 text-sm font-semibold text-cocoa sm:h-11 sm:w-11 sm:text-base">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div class="min-w-0">
+                <h3 class="text-base font-semibold leading-snug text-cocoa sm:text-lg">
+                  {tip.title}
+                </h3>
+                <p class="mt-1 text-sm leading-relaxed text-charcoal/80">
+                  {tip.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="mt-8 text-center">
+          <p class="inline-block rounded-full border border-rose-dust/50 bg-milk-tea/60 px-6 py-2.5 text-sm font-medium text-cocoa sm:text-base">
+            溫馨提醒 · 祝您紮肚體驗舒適安心
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}

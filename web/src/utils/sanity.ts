@@ -10,6 +10,17 @@ export const SITE_SETTINGS_QUERY = defineQuery(
 			hotspot,
 			crop
 		},
+		heroSlides[]{
+			_key,
+			badge,
+			caption,
+			alt,
+			image {
+				asset,
+				hotspot,
+				crop
+			}
+		},
 		promoBanner,
 		remainingQuota,
 		whatsappNumber,
@@ -19,6 +30,11 @@ export const SITE_SETTINGS_QUERY = defineQuery(
 			_key,
 			value,
 			label
+		},
+		prepTips[]{
+			_key,
+			title,
+			description
 		},
 		seoTitle,
 		seoDescription
@@ -146,6 +162,21 @@ export const fallbackData = {
 		{ value: '100+', label: '單獨處理個案經驗' },
 		{ value: '100%', label: '全女班專業認證' },
 	],
+	heroSlides: [] as Array<{
+		badge?: string;
+		caption?: string;
+		alt?: string;
+		image: SanityImageSource;
+	}>,
+	prepTips: [
+		{ title: '準備2條大毛巾', description: '用於遮蓋身體保暖' },
+		{ title: '紮起頭髮至較高位置', description: '以避免按摩油沾染頭髮' },
+		{ title: '紮肚前避免食太飽，去定廁所', description: '以避免按摩造成不適' },
+		{ title: '餵人奶媽咪建議泵定奶', description: '以免按背時受壓不適' },
+		{ title: '最好穿著有後扣既胸圍', description: '方便按摩時穿脫' },
+		{ title: '下午時段紮肚媽咪建議紮肚前沖定涼', description: '咁就唔洗當晚太夜沖涼' },
+		{ title: '紮肚師用機需要插線', description: '麻煩係床附近準備一個閒置插座位' },
+	],
 	plans: [
 		{
 			title: '古法紮肚',
@@ -247,6 +278,22 @@ export async function getSiteData() {
 						label: stat.label || '',
 					}))
 				: fallbackData.teamStats,
+			heroSlides: settings?.heroSlides?.length
+				? settings.heroSlides
+						.filter((slide) => Boolean(slide.image?.asset))
+						.map((slide) => ({
+							badge: slide.badge || undefined,
+							caption: slide.caption || undefined,
+							alt: slide.alt || undefined,
+							image: slide.image as SanityImageSource,
+						}))
+				: fallbackData.heroSlides,
+			prepTips: settings?.prepTips?.length
+				? settings.prepTips.map((tip) => ({
+						title: tip.title || '',
+						description: tip.description || '',
+					}))
+				: fallbackData.prepTips,
 			plans: plans?.length
 				? plans.map((plan) => ({
 						title: plan.title || '',

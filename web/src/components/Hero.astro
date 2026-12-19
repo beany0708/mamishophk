@@ -1,35 +1,262 @@
 ---
+import type { SanityImageSource } from '@sanity/image-url';
+import { urlFor } from '../utils/sanity';
+
+export interface HeroSlide {
+  badge?: string;
+  caption?: string;
+  alt?: string;
+  image: SanityImageSource;
+}
+
 interface Props {
   whatsappNumber: string;
+  heroSlides?: HeroSlide[];
 }
-const { whatsappNumber } = Astro.props;
+
+const { whatsappNumber, heroSlides = [] } = Astro.props;
 
 const waDefault = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
   '你好 Mamishophk，我想預約免費腹直肌評估及查詢紮肚檔期。'
 )}`;
+
+const slides = heroSlides.map((slide, idx) => ({
+  badge: slide.badge || '',
+  caption: slide.caption || '',
+  alt: slide.alt || slide.caption || `Mamishophk 紮肚實拍 ${idx + 1}`,
+  src: urlFor(slide.image).width(1200).height(900).fit('crop').auto('format').quality(85).url(),
+}));
+
+const hasSlides = slides.length > 0;
 ---
-<section class="mx-auto max-w-6xl px-4 pt-10 pb-10 text-center sm:px-5 sm:pt-14 sm:pb-12 md:pt-20 md:pb-16">
-  <p class="text-[11px] tracking-[0.22em] text-champagne uppercase sm:text-xs">Postnatal Care · Hong Kong</p>
-  <h1 class="mt-3 text-3xl font-semibold leading-tight text-cocoa sm:text-4xl lg:text-5xl">
-    產後修復黃金期<br />一對一上門古法紮肚
-  </h1>
-  <p class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-charcoal/80 sm:text-base">
-    結合傳統古法紮肚與產後修身，順產及剖腹產媽媽適用。全女班專業認證團隊，絕不硬銷。
-  </p>
-  <div class="mx-auto mt-7 flex max-w-sm flex-col justify-center gap-3 sm:max-w-none sm:flex-row">
-    <a
-      href="#inquiry"
-      class="w-full rounded-full bg-cocoa px-7 py-3.5 text-sm font-medium text-oat transition hover:bg-charcoal sm:w-auto"
-    >
-      預約免費評估
-    </a>
-    <a
-      href={waDefault}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="w-full rounded-full bg-whatsapp px-7 py-3.5 text-sm font-medium text-white transition hover:opacity-90 sm:w-auto"
-    >
-      WhatsApp 查詢檔期
-    </a>
+
+<section
+  class:list={[
+    'mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-5 sm:pt-12 sm:pb-14 md:pt-16 md:pb-18',
+    !hasSlides && 'text-center',
+  ]}
+>
+  <div
+    class:list={[
+      hasSlides
+        ? 'grid items-center gap-8 lg:grid-cols-12 lg:gap-10'
+        : 'mx-auto max-w-3xl',
+    ]}
+  >
+    {/* Left: Copy & CTAs */}
+    <div class:list={[hasSlides ? 'text-center lg:col-span-6 lg:text-left' : 'text-center']}>
+      <p class="text-[11px] tracking-[0.22em] text-champagne uppercase sm:text-xs">
+        Postnatal Care · Hong Kong
+      </p>
+      <h1 class="mt-3 text-3xl font-semibold leading-tight text-cocoa sm:text-4xl lg:text-5xl">
+        產後修復黃金期<br />一對一上門古法紮肚
+      </h1>
+      <p
+        class:list={[
+          'mt-4 max-w-xl text-sm leading-relaxed text-charcoal/80 sm:text-base',
+          hasSlides ? 'mx-auto lg:mx-0' : 'mx-auto',
+        ]}
+      >
+        結合傳統古法紮肚與產後修身，順產及剖腹產媽媽適用。全女班專業認證團隊，絕不硬銷。
+      </p>
+      <div
+        class:list={[
+          'mt-7 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row',
+          hasSlides ? 'mx-auto justify-center lg:mx-0 lg:justify-start' : 'mx-auto justify-center',
+        ]}
+      >
+        <a
+          href="#inquiry"
+          class="w-full rounded-full bg-cocoa px-7 py-3.5 text-center text-sm font-medium text-oat transition hover:bg-charcoal sm:w-auto"
+        >
+          預約免費評估
+        </a>
+        <a
+          href={waDefault}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full rounded-full bg-whatsapp px-7 py-3.5 text-center text-sm font-medium text-white transition hover:opacity-90 sm:w-auto"
+        >
+          WhatsApp 查詢檔期
+        </a>
+      </div>
+    </div>
+
+    {/* Right: Editable Sanity Hero Carousel */}
+    {hasSlides && (
+      <div class="lg:col-span-6">
+        <div
+          id="hero-carousel"
+          class="group relative overflow-hidden rounded-3xl border border-cocoa/10 bg-milk-tea/50 shadow-md"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Mamishophk 精選實拍輪播"
+        >
+          <div
+            id="hero-carousel-track"
+            class="flex transition-transform duration-500 ease-out"
+            style="transform: translateX(0%);"
+          >
+            {slides.map((slide, idx) => (
+              <div
+                class="hero-slide relative w-full shrink-0"
+                aria-hidden={idx === 0 ? 'false' : 'true'}
+              >
+                <div class="aspect-[4/3] w-full overflow-hidden bg-oat">
+                  <img
+                    src={slide.src}
+                    alt={slide.alt}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding={idx === 0 ? 'sync' : 'async'}
+                    class="h-full w-full object-cover"
+                  />
+                </div>
+                {(slide.badge || slide.caption) && (
+                  <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/75 via-charcoal/35 to-transparent px-4 pt-12 pb-10 text-left text-white sm:px-6 sm:pb-11">
+                    {slide.badge && (
+                      <span class="inline-block rounded-full bg-oat/90 px-2.5 py-0.5 text-[11px] font-medium text-cocoa">
+                        {slide.badge}
+                      </span>
+                    )}
+                    {slide.caption && (
+                      <p class="mt-1.5 text-sm font-medium leading-snug drop-shadow-xs sm:text-base">
+                        {slide.caption}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {slides.length > 1 && (
+            <>
+              <button
+                id="hero-prev"
+                type="button"
+                aria-label="上一張"
+                class="absolute top-1/2 left-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-oat/90 text-cocoa shadow-sm transition hover:bg-white sm:h-10 sm:w-10"
+              >
+                <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+
+              <button
+                id="hero-next"
+                type="button"
+                aria-label="下一張"
+                class="absolute top-1/2 right-3 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-oat/90 text-cocoa shadow-sm transition hover:bg-white sm:h-10 sm:w-10"
+              >
+                <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+
+              <div
+                class="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2"
+                role="tablist"
+                aria-label="選擇輪播相片"
+              >
+                {slides.map((_, idx) => (
+                  <button
+                    type="button"
+                    data-slide={idx}
+                    aria-label={`第 ${idx + 1} 張`}
+                    aria-current={idx === 0 ? 'true' : 'false'}
+                    class:list={[
+                      'hero-dot h-2 rounded-full transition-all',
+                      idx === 0 ? 'w-6 bg-oat' : 'w-2 bg-white/60 hover:bg-white/90',
+                    ]}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    )}
   </div>
 </section>
+
+<script>
+  const carousel = document.getElementById('hero-carousel');
+  const track = document.getElementById('hero-carousel-track');
+  const slideEls = Array.from(document.querySelectorAll<HTMLElement>('.hero-slide'));
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.hero-dot'));
+  const prevBtn = document.getElementById('hero-prev');
+  const nextBtn = document.getElementById('hero-next');
+
+  if (carousel && track && slideEls.length > 1) {
+    let current = 0;
+    let timer: number | undefined;
+    let touchStartX = 0;
+
+    const goTo = (index: number) => {
+      current = (index + slideEls.length) % slideEls.length;
+      track.style.transform = `translateX(-${current * 100}%)`;
+      slideEls.forEach((el, i) => el.setAttribute('aria-hidden', String(i !== current)));
+      dots.forEach((dot, i) => {
+        const active = i === current;
+        dot.setAttribute('aria-current', String(active));
+        dot.classList.toggle('w-6', active);
+        dot.classList.toggle('bg-oat', active);
+        dot.classList.toggle('w-2', !active);
+        dot.classList.toggle('bg-white/60', !active);
+      });
+    };
+
+    const startAuto = () => {
+      stopAuto();
+      timer = window.setInterval(() => goTo(current + 1), 5000);
+    };
+
+    const stopAuto = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    prevBtn?.addEventListener('click', () => {
+      goTo(current - 1);
+      startAuto();
+    });
+    nextBtn?.addEventListener('click', () => {
+      goTo(current + 1);
+      startAuto();
+    });
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        goTo(i);
+        startAuto();
+      });
+    });
+
+    carousel.addEventListener('mouseenter', stopAuto);
+    carousel.addEventListener('mouseleave', startAuto);
+
+    carousel.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStartX = e.changedTouches[0]?.clientX ?? 0;
+        stopAuto();
+      },
+      { passive: true },
+    );
+
+    carousel.addEventListener(
+      'touchend',
+      (e) => {
+        const diff = (e.changedTouches[0]?.clientX ?? 0) - touchStartX;
+        if (Math.abs(diff) > 40) {
+          goTo(diff > 0 ? current - 1 : current + 1);
+        }
+        startAuto();
+      },
+      { passive: true },
+    );
+
+    startAuto();
+  }
+</script>
